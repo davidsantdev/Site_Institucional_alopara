@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import AppBanner from '~/components/Layout/AppBanner.vue'
-import BannerCampanha from '~/components/Layout/BannerCampanha.vue'
 import CampanhasSemana from '~/components/Layout/CampanhasSemana.vue'
 import CategoriasHome from '~/components/Layout/CategoriasHome.vue'
 import ComoComprar from '~/components/Layout/ComoComprar.vue'
 import Faqs from '~/components/Layout/Faqs.vue'
 import Footer from '~/components/Layout/Footer.vue'
 import HeaderMain from '~/components/Layout/HeaderMain.vue'
+import HeroHome from '~/components/Layout/HeroHome.vue'
 import PrateleiraProdutos from '~/components/Layout/PrateleiraProdutos.vue'
 
 useSeoMeta({
@@ -22,7 +22,7 @@ useSeoMeta({
     <HeaderMain />
 
     <main>
-      <BannerCampanha />
+      <HeroHome />
       <CategoriasHome />
 
       <!-- Produto de verdade logo no começo — é o que segura quem acabou de chegar. -->

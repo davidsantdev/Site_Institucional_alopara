@@ -1,10 +1,17 @@
 <script setup lang="ts">
 /**
- * Abertura da home: a foto aérea da fachada lotada num evento com a
- * comunidade — prova social de verdade, não banco de imagem. Texto curto,
- * duas ações (ofertas / WhatsApp) e os números que o site já usava.
+ * Abertura da home: título, texto curto, duas ações (ofertas / WhatsApp) e os
+ * números do mercado. Quando há campanha (CAMPANHA abaixo), a arte dela entra
+ * como cartão em destaque à direita (no celular, em cima) e a cena da arte,
+ * desfocada, vira o fundo. Sem campanha (CAMPANHA = null), volta a foto aérea
+ * da fachada lotada num evento.
  */
-import { ArrowRight, MapPin, MessageCircle } from 'lucide-vue-next'
+import { ArrowRight, Gift, MapPin, MessageCircle } from 'lucide-vue-next'
+import fundoCampanhaCelular from '~/assets/img/web/banner-acelerando-fundo-mobile.webp'
+import fundoCampanhaPc from '~/assets/img/web/banner-acelerando-fundo-pc.webp'
+import campanha540 from '~/assets/img/web/banner-acelerando-mobile-540.webp'
+import campanha810 from '~/assets/img/web/banner-acelerando-mobile-810.webp'
+import campanha1080 from '~/assets/img/web/banner-acelerando-mobile-1080.webp'
 import foto640 from '~/assets/img/web/fachada-evento-640.webp'
 import foto1280 from '~/assets/img/web/fachada-evento-1280.webp'
 import foto1920 from '~/assets/img/web/fachada-evento-1920.webp'
@@ -18,11 +25,43 @@ const numeros = [
   { valor: '+40 mil', rotulo: 'clientes atendidos' },
   { valor: '2', rotulo: 'lojas na cidade' },
 ]
+
+/** Campanha em destaque. Quando acabar, troque por `null` (volta a foto da fachada). */
+const CAMPANHA: {
+  arte: string
+  srcset: string
+  alt: string
+  fundoPc: string
+  fundoCelular: string
+  selo: string
+  chamada: string
+  mensagemWhatsapp: string
+} | null = {
+  arte: campanha810,
+  srcset: `${campanha540} 540w, ${campanha810} 810w, ${campanha1080} 1080w`,
+  alt: 'Campanha Acelerando Sonhos do Supermercado Alô Pará, com prêmios de uma moto Honda Pop 110i ES 0 km e um Fiat Mobi 0 km ou 50 mil no Pix',
+  fundoPc: fundoCampanhaPc,
+  fundoCelular: fundoCampanhaCelular,
+  selo: 'Campanha especial',
+  chamada: 'Quer saber como participar? Fale com a gente',
+  mensagemWhatsapp: 'Olá! Quero saber como participar da campanha Acelerando Sonhos.',
+}
 </script>
 
 <template>
   <section class="relative isolate overflow-hidden bg-neutral-900">
+    <!-- Fundo: cena da campanha desfocada ou, sem campanha, a foto da fachada -->
+    <picture v-if="CAMPANHA">
+      <source media="(min-width: 1024px)" :srcset="CAMPANHA.fundoPc">
+      <img
+        :src="CAMPANHA.fundoCelular"
+        alt=""
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 h-full w-full scale-110 object-cover"
+      >
+    </picture>
     <img
+      v-else
       :src="foto1280"
       :srcset="`${foto640} 640w, ${foto1280} 1280w, ${foto1920} 1920w`"
       sizes="100vw"
@@ -33,16 +72,64 @@ const numeros = [
       decoding="async"
       class="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_35%]"
     >
-    <div class="absolute inset-0 -z-10 bg-linear-to-t from-black/90 via-black/70 to-black/40 md:bg-linear-to-r md:from-black/90 md:via-black/70 md:to-black/15" />
+    <div
+      class="absolute inset-0 -z-10"
+      :class="CAMPANHA
+        ? 'bg-linear-to-b from-black/55 via-black/70 to-black/90 lg:bg-linear-to-r lg:from-black/90 lg:via-black/65 lg:to-black/30'
+        : 'bg-linear-to-t from-black/90 via-black/70 to-black/40 md:bg-linear-to-r md:from-black/90 md:via-black/70 md:to-black/15'"
+    />
+    <!-- Brilho vermelho atrás do cartão da campanha -->
+    <div
+      v-if="CAMPANHA"
+      aria-hidden="true"
+      class="pointer-events-none absolute -z-10 left-1/2 top-[22%] h-80 w-80 -translate-x-1/2 rounded-full bg-red-600/45 blur-3xl lg:left-auto lg:right-[12%] lg:top-1/2 lg:h-[28rem] lg:w-[28rem] lg:translate-x-0 lg:-translate-y-1/2"
+    />
 
-    <div class="mx-auto max-w-7xl px-4 pb-8 pt-9 md:px-6 md:pb-20 md:pt-24 lg:px-8">
+    <div
+      class="mx-auto max-w-7xl px-4 md:px-6 lg:px-8"
+      :class="CAMPANHA
+        ? 'grid items-center gap-8 pb-9 pt-6 md:pb-14 md:pt-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12 lg:py-10 xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-16 2xl:grid-cols-[minmax(0,1fr)_440px] 2xl:py-14'
+        : 'pb-8 pt-9 md:pb-20 md:pt-24'"
+    >
+      <!-- Cartão da campanha (no celular vem primeiro; no computador, à direita) -->
+      <a
+        v-if="CAMPANHA"
+        :href="linkWhatsapp(CAMPANHA.mensagemWhatsapp)"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="campanha group relative mx-auto block w-full max-w-md lg:order-last lg:max-w-none"
+      >
+        <span class="absolute -top-3.5 left-5 z-10 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-red-950 shadow-lg shadow-black/30 ring-2 ring-white">
+          <Gift :size="15" :stroke-width="2.5" />
+          {{ CAMPANHA.selo }}
+        </span>
+        <span class="block overflow-hidden rounded-[1.75rem] bg-neutral-800 shadow-2xl shadow-black/60 ring-4 ring-white/90 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-red-950/60 lg:rotate-[1.5deg] lg:group-hover:rotate-0">
+          <img
+            :src="CAMPANHA.arte"
+            :srcset="CAMPANHA.srcset"
+            sizes="(min-width: 1536px) 440px, (min-width: 1280px) 400px, (min-width: 1024px) 360px, (min-width: 448px) 448px, calc(100vw - 32px)"
+            width="1080"
+            height="1290"
+            :alt="CAMPANHA.alt"
+            fetchpriority="high"
+            decoding="async"
+            class="block aspect-1080/1290 h-auto w-full"
+          >
+        </span>
+        <span class="mt-4 flex items-center justify-center gap-2 text-sm font-semibold text-white/90 transition group-hover:text-white">
+          <MessageCircle :size="17" class="text-green-400" />
+          {{ CAMPANHA.chamada }}
+          <ArrowRight :size="16" class="transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </a>
+
       <div class="max-w-2xl text-white">
         <p class="hidden items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white/90 ring-1 ring-white/20 backdrop-blur-sm sm:inline-flex">
           <MapPin :size="13" />
           Supermercado em {{ CONTATO.cidade }}
         </p>
 
-        <h1 class="text-[2.4rem] font-extrabold leading-[1.02] tracking-tight sm:mt-5 md:text-6xl lg:text-7xl">
+        <h1 class="text-[2.4rem] font-extrabold leading-[1.02] tracking-tight sm:mt-5 md:text-6xl lg:text-[4.25rem] xl:text-7xl">
           <span class="sr-only">Supermercado Alô Pará: </span>
           Você no coração <span class="text-red-500">da gente.</span>
         </h1>
@@ -86,3 +173,16 @@ const numeros = [
     </div>
   </section>
 </template>
+
+<style scoped>
+/* O cartão da campanha "flutua" devagar — chama o olho sem distrair. */
+@media (prefers-reduced-motion: no-preference) {
+  .campanha {
+    animation: flutuar 6s ease-in-out infinite;
+  }
+}
+@keyframes flutuar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+</style>
