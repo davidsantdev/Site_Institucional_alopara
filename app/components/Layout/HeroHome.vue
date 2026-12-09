@@ -2,11 +2,16 @@
 /**
  * Abertura da home: título, texto curto, duas ações (ofertas / WhatsApp) e os
  * números do mercado. Quando há campanha (CAMPANHA abaixo), a arte dela entra
- * como cartão em destaque à direita (no celular, em cima) e a cena da arte,
+ * como cartão em destaque: no computador, a arte em pé à direita; no celular e
+ * no tablet, um recorte deitado da arte de computador, em cima e compacto, pra
+ * o título e os botões aparecerem já na primeira tela. A cena da arte,
  * desfocada, vira o fundo. Sem campanha (CAMPANHA = null), volta a foto aérea
  * da fachada lotada num evento.
  */
 import { ArrowRight, Gift, MapPin, MessageCircle } from 'lucide-vue-next'
+import faixa520 from '~/assets/img/web/banner-acelerando-faixa-520.webp'
+import faixa780 from '~/assets/img/web/banner-acelerando-faixa-780.webp'
+import faixa1040 from '~/assets/img/web/banner-acelerando-faixa-1040.webp'
 import fundoCampanhaCelular from '~/assets/img/web/banner-acelerando-fundo-mobile.webp'
 import fundoCampanhaPc from '~/assets/img/web/banner-acelerando-fundo-pc.webp'
 import campanha540 from '~/assets/img/web/banner-acelerando-mobile-540.webp'
@@ -28,22 +33,29 @@ const numeros = [
 
 /** Campanha em destaque. Quando acabar, troque por `null` (volta a foto da fachada). */
 const CAMPANHA: {
-  arte: string
+  /** Arte em pé (computador). */
   srcset: string
+  /** Recorte deitado (celular e tablet), proporção 16:10. */
+  faixa: string
+  faixaSrcset: string
   alt: string
   fundoPc: string
   fundoCelular: string
   selo: string
   chamada: string
+  /** Versão curta da chamada, pro celular (cabe numa linha ao lado do selo). */
+  chamadaCurta: string
   mensagemWhatsapp: string
 } | null = {
-  arte: campanha810,
   srcset: `${campanha540} 540w, ${campanha810} 810w, ${campanha1080} 1080w`,
+  faixa: faixa780,
+  faixaSrcset: `${faixa520} 520w, ${faixa780} 780w, ${faixa1040} 1040w`,
   alt: 'Campanha Acelerando Sonhos do Supermercado Alô Pará, com prêmios de uma moto Honda Pop 110i ES 0 km e um Fiat Mobi 0 km ou 50 mil no Pix',
   fundoPc: fundoCampanhaPc,
   fundoCelular: fundoCampanhaCelular,
   selo: 'Campanha especial',
   chamada: 'Quer saber como participar? Fale com a gente',
+  chamadaCurta: 'Como participar',
   mensagemWhatsapp: 'Olá! Quero saber como participar da campanha Acelerando Sonhos.',
 }
 </script>
@@ -82,44 +94,61 @@ const CAMPANHA: {
     <div
       v-if="CAMPANHA"
       aria-hidden="true"
-      class="pointer-events-none absolute -z-10 left-1/2 top-[22%] h-80 w-80 -translate-x-1/2 rounded-full bg-red-600/45 blur-3xl lg:left-auto lg:right-[12%] lg:top-1/2 lg:h-[28rem] lg:w-[28rem] lg:translate-x-0 lg:-translate-y-1/2"
+      class="pointer-events-none absolute -z-10 left-1/2 top-[4%] h-56 w-72 -translate-x-1/2 rounded-full bg-red-600/45 blur-3xl lg:left-auto lg:right-[12%] lg:top-1/2 lg:h-[28rem] lg:w-[28rem] lg:translate-x-0 lg:-translate-y-1/2"
     />
 
     <div
       class="mx-auto max-w-7xl px-4 md:px-6 lg:px-8"
       :class="CAMPANHA
-        ? 'grid items-center gap-8 pb-9 pt-6 md:pb-14 md:pt-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12 lg:py-10 xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-16 2xl:grid-cols-[minmax(0,1fr)_440px] 2xl:py-14'
+        ? 'grid items-center gap-6 pb-9 pt-6 md:gap-8 md:pb-14 md:pt-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12 lg:py-10 xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-16 2xl:grid-cols-[minmax(0,1fr)_440px] 2xl:py-14'
         : 'pb-8 pt-9 md:pb-20 md:pt-24'"
     >
-      <!-- Cartão da campanha (no celular vem primeiro; no computador, à direita) -->
+      <!-- Cartão da campanha (no celular vem primeiro e deitado; no computador, em pé à direita) -->
       <a
         v-if="CAMPANHA"
         :href="linkWhatsapp(CAMPANHA.mensagemWhatsapp)"
         target="_blank"
         rel="noopener noreferrer"
-        class="campanha group relative mx-auto block w-full max-w-md lg:order-last lg:max-w-none"
+        class="campanha group relative block w-full lg:order-last"
       >
-        <span class="absolute -top-3.5 left-5 z-10 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-red-950 shadow-lg shadow-black/30 ring-2 ring-white">
+        <!-- Selo sobre o cartão só no computador; no celular ele cobriria o logo da arte e vai pra linha de baixo -->
+        <span class="absolute -top-3.5 left-5 z-10 hidden items-center gap-1.5 rounded-full bg-amber-400 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-red-950 shadow-lg shadow-black/30 ring-2 ring-white lg:inline-flex">
           <Gift :size="15" :stroke-width="2.5" />
           {{ CAMPANHA.selo }}
         </span>
-        <span class="block overflow-hidden rounded-[1.75rem] bg-neutral-800 shadow-2xl shadow-black/60 ring-4 ring-white/90 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-red-950/60 lg:rotate-[1.5deg] lg:group-hover:rotate-0">
-          <img
-            :src="CAMPANHA.arte"
-            :srcset="CAMPANHA.srcset"
-            sizes="(min-width: 1536px) 440px, (min-width: 1280px) 400px, (min-width: 1024px) 360px, (min-width: 448px) 448px, calc(100vw - 32px)"
-            width="1080"
-            height="1290"
-            :alt="CAMPANHA.alt"
-            fetchpriority="high"
-            decoding="async"
-            class="block aspect-1080/1290 h-auto w-full"
-          >
+        <span class="block overflow-hidden rounded-2xl bg-neutral-800 shadow-2xl shadow-black/60 ring-[3px] ring-white/90 lg:rounded-[1.75rem] lg:ring-4 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-red-950/60 lg:rotate-[1.5deg] lg:group-hover:rotate-0">
+          <picture>
+            <source
+              media="(min-width: 1024px)"
+              :srcset="CAMPANHA.srcset"
+              sizes="(min-width: 1536px) 440px, (min-width: 1280px) 400px, 360px"
+              width="1080"
+              height="1290"
+            >
+            <img
+              :src="CAMPANHA.faixa"
+              :srcset="CAMPANHA.faixaSrcset"
+              sizes="(min-width: 768px) calc(100vw - 48px), calc(100vw - 32px)"
+              width="1040"
+              height="650"
+              :alt="CAMPANHA.alt"
+              fetchpriority="high"
+              decoding="async"
+              class="block aspect-16/10 h-auto w-full object-cover lg:aspect-1080/1290"
+            >
+          </picture>
         </span>
-        <span class="mt-4 flex items-center justify-center gap-2 text-sm font-semibold text-white/90 transition group-hover:text-white">
-          <MessageCircle :size="17" class="text-green-400" />
-          {{ CAMPANHA.chamada }}
-          <ArrowRight :size="16" class="transition-transform group-hover:translate-x-0.5" />
+        <span class="mt-3 flex items-center justify-between gap-3 lg:mt-4 lg:justify-center">
+          <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold uppercase text-red-950 lg:hidden">
+            <Gift :size="14" :stroke-width="2.5" />
+            {{ CAMPANHA.selo }}
+          </span>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-white/90 transition group-hover:text-white lg:gap-2">
+            <MessageCircle :size="17" class="shrink-0 text-green-400" />
+            <span class="lg:hidden">{{ CAMPANHA.chamadaCurta }}</span>
+            <span class="hidden lg:inline">{{ CAMPANHA.chamada }}</span>
+            <ArrowRight :size="16" class="shrink-0 transition-transform group-hover:translate-x-0.5" />
+          </span>
         </span>
       </a>
 
@@ -175,8 +204,9 @@ const CAMPANHA: {
 </template>
 
 <style scoped>
-/* O cartão da campanha "flutua" devagar — chama o olho sem distrair. */
-@media (prefers-reduced-motion: no-preference) {
+/* No computador, o cartão da campanha "flutua" devagar — chama o olho sem
+   distrair. No celular fica parado (é uma faixa no topo, balançar ali incomoda). */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .campanha {
     animation: flutuar 6s ease-in-out infinite;
   }
